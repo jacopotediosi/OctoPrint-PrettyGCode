@@ -60,3 +60,16 @@ Found a bug or have an idea to make PrettyGCode better? I'd love to hear it!
 Just open a ticket on the [Issues tab](https://github.com/jacopotediosi/OctoPrint-PrettyGCode/issues) on GitHub and I'll take a look.
 
 Thanks for helping out!
+
+## Please consider donating ❤️
+Over the past few years I've spent countless hours in front of my laptop making your experience better. Curious about what that looks like? [Read the story of my journey contributing to OctoPrint](https://medium.com/@jacopotediosi/1001-ways-to-contribute-to-open-source-my-journey-with-octoprint-db29faa07f53).
+
+I've submitted hundreds of PRs to the OctoPrint core and to other plugins, and I regularly maintain widely used OctoPrint plugins such as [OctoPrint-Telegram](https://github.com/jacopotediosi/OctoPrint-Telegram) and [OctoPrint-PrettyGCode](https://github.com/jacopotediosi/OctoPrint-PrettyGCode).
+
+All of this is for free, because I enjoy contributing to open source and being socially useful, but I have bills to pay too.
+
+If you like what you see, if you find one of the plugins I've developed handy, if you sometimes catch yourself thinking "wow, this feature is clean", please consider supporting me with a donation.
+
+<a href="https://github.com/sponsors/jacopotediosi"><img src="https://img.shields.io/badge/GitHub%20Sponsors-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub"></a>
+<a href="https://ko-fi.com/jacopotediosi"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
+<a href="https://paypal.me/jacopotediosi"><img src="https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate with PayPal"></a>
