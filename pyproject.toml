@@ -9,8 +9,11 @@ name = "OctoPrint-PrettyGCode"
 version = "2.6.0"
 description = "Pretty G-code Visualizer"
 authors = [
-    { name = "Jacopo Tediosi", email = "jacopotediosi@gmail.com" },
+    { name = "Jacopo Tediosi" },
     { name = "Kragrathea" },
+]
+maintainers = [
+    { name = "Jacopo Tediosi", email = "jacopotediosi@gmail.com" },
 ]
 requires-python = ">=3.7,<4"
 dependencies = [
