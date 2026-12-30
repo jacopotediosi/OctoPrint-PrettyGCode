@@ -6,6 +6,11 @@ import type { CancelObjectEntry, ExcludedRegion } from './push-payloads'
  * @returns The download URL, relative to the OctoPrint page
  */
 export function jobFileUrl (jobPath: string): string {
+  // OctoPrint <= 1.8 has no downloadPath
+  if (!OctoPrint.files.downloadPath) {
+    return `${OctoPrint.getBaseUrl()}downloads/files/local/${jobPath.split('/').map(encodeURIComponent).join('/')}`
+  }
+
   return OctoPrint.files.downloadPath('local', jobPath)
 }
 
