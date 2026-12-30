@@ -20,16 +20,21 @@ let maxLayer = -1
  * @param app - Application instance
  */
 export function initLayerSlider (app: PrettyGCodeApp): void {
-  const onStart = (): void => app.setManualSliding(true)
-  const onStop = (): void => app.setManualSliding(false)
+  /**
+   * Moves the displayed layer
+   * @param layer - 1-based layer number
+   */
+  const browseToLayer = (layer: number): void => {
+    app.setManualTracking(true)
+    app.setCurrentLayerNumber(layer)
+  }
 
   /**
    * Moves the displayed layer by a delta
    * @param delta - Layers to move by, negative to go down
    */
   const stepLayer = (delta: number): void => {
-    const layer = clamp(app.currentLayerNumber + delta, 0, app.layerCount)
-    app.setCurrentLayerNumber(layer)
+    browseToLayer(clamp(app.currentLayerNumber + delta, 0, app.layerCount))
   }
 
   // Create HTML elements, slider last so its handle paints over the step buttons
@@ -58,8 +63,8 @@ export function initLayerSlider (app: PrettyGCodeApp): void {
     max: 100,
     value: 100
   }).on('slide', (event: any) => {
-    app.setCurrentLayerNumber(event.value)
-  }).on('slideStart', onStart).on('slideStop', onStop)
+    browseToLayer(event.value)
+  })
 
   // Step layers with the mouse wheel while hovering the slider
   $('#pg-layer-slider-ui').on('wheel', (event: any) => {
@@ -75,8 +80,8 @@ export function initLayerSlider (app: PrettyGCodeApp): void {
   })
 
   // Bind the step buttons
-  bindStepButton('#pg-layer-step-up-button', { onStep: () => stepLayer(1), onStart, onStop })
-  bindStepButton('#pg-layer-step-down-button', { onStep: () => stepLayer(-1), onStart, onStop })
+  bindStepButton('#pg-layer-step-up-button', { onStep: () => stepLayer(1) })
+  bindStepButton('#pg-layer-step-down-button', { onStep: () => stepLayer(-1) })
 
   // Show the slider tooltip while hovering the step buttons
   $('.pg-layer-step-button').on('mouseenter mouseleave', (event: any) => {

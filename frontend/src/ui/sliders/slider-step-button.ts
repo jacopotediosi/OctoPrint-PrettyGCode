@@ -7,18 +7,14 @@ const STEP_HOLD_REPEAT_MS = 50
 interface StepButtonActions {
   /** Callback called on every step the button runs */
   onStep: () => void
-  /** Callback called when the button is pressed */
-  onStart: () => void
-  /** Callback called when the button is released */
-  onStop: () => void
 }
 
 /**
  * Makes a button run an action once per click and repeatedly while held
  * @param button - Selector of the step button
- * @param actions - Step, start and stop callbacks
+ * @param actions - Step callback
  */
-export function bindStepButton (button: string, { onStep, onStart, onStop }: StepButtonActions): void {
+export function bindStepButton (button: string, { onStep }: StepButtonActions): void {
   let delayTimer: number | undefined
   let repeatTimer: number | undefined
   let repeated = false
@@ -26,13 +22,11 @@ export function bindStepButton (button: string, { onStep, onStart, onStop }: Ste
   const release = (): void => {
     clearTimeout(delayTimer)
     clearInterval(repeatTimer)
-    onStop()
     $(document).off('pointerup pointercancel', release)
   }
 
   $(button).on('pointerdown', () => {
     repeated = false
-    onStart()
     delayTimer = window.setTimeout(() => {
       repeatTimer = window.setInterval(() => {
         repeated = true

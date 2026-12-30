@@ -19,16 +19,21 @@ let maxSegment = -1
  * @param app - Application instance
  */
 export function initSegmentSlider (app: PrettyGCodeApp): void {
-  const onStart = (): void => app.setManualSliding(true)
-  const onStop = (): void => app.setManualSliding(false)
+  /**
+   * Moves the displayed segment
+   * @param segment - Segments of the current layer to show
+   */
+  const browseToSegment = (segment: number): void => {
+    app.setManualTracking(true)
+    app.setCurrentSegmentNumber(segment)
+  }
 
   /**
    * Moves the displayed segment by a delta
    * @param delta - Segments to move by, negative to go back
    */
   const stepSegment = (delta: number): void => {
-    const segment = clamp(app.currentSegmentNumber + delta, 0, app.currentLayerSegmentCount)
-    app.setCurrentSegmentNumber(segment)
+    browseToSegment(clamp(app.currentSegmentNumber + delta, 0, app.currentLayerSegmentCount))
   }
 
   // Create HTML elements, slider last so its handle paints over the step buttons
@@ -44,8 +49,8 @@ export function initSegmentSlider (app: PrettyGCodeApp): void {
     max: 100,
     value: 100
   }).on('slide', (event: any) => {
-    app.setCurrentSegmentNumber(event.value)
-  }).on('slideStart', onStart).on('slideStop', onStop)
+    browseToSegment(event.value)
+  })
 
   // Step segments with the mouse wheel while hovering the slider
   $('#pg-segment-slider-ui').on('wheel', (event: any) => {
@@ -61,8 +66,8 @@ export function initSegmentSlider (app: PrettyGCodeApp): void {
   })
 
   // Bind the step buttons
-  bindStepButton('#pg-segment-step-back-button', { onStep: () => stepSegment(-1), onStart, onStop })
-  bindStepButton('#pg-segment-step-forward-button', { onStep: () => stepSegment(1), onStart, onStop })
+  bindStepButton('#pg-segment-step-back-button', { onStep: () => stepSegment(-1) })
+  bindStepButton('#pg-segment-step-forward-button', { onStep: () => stepSegment(1) })
 
   // Show the slider tooltip while hovering the step buttons
   $('.pg-segment-step-button').on('mouseenter mouseleave', (event: any) => {

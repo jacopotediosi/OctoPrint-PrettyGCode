@@ -16,8 +16,11 @@ export function setStatusBarTemperatures (temperatures: PrinterTemperatures[]): 
     if (typeof temperature === 'number' || temperature.actual == null) continue
 
     const label = hasSeveralTools && heater.startsWith('tool') ? 'T' + heater.slice(4) : heater[0].toUpperCase()
-    const target = temperature.target == null ? '' : `/${temperature.target.toFixed(1)}`
-    readouts.push(`${label}:${temperature.actual.toFixed(1)}${target}`)
+
+    // Some plugins send their temperatures as strings
+    const actual = Number(temperature.actual).toFixed(1)
+    const target = temperature.target == null ? '' : `/${Number(temperature.target).toFixed(1)}`
+    readouts.push(`${label}:${actual}${target}`)
   }
 
   $('.pg-status').text(readouts.join(' '))

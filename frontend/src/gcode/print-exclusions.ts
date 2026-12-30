@@ -72,6 +72,19 @@ export class PrintExclusions {
   }
 
   /**
+   * Adds an object to the cancelled ones
+   * @param name - Name of the object
+   * @returns True if the cancelled objects changed
+   */
+  addCancelledObject (name: string): boolean {
+    if (this.cancelledObjects.has(name)) return false
+
+    this.cancelledObjects.add(name)
+    this.rebuildCancelledIds()
+    return true
+  }
+
+  /**
    * Fetches the exclusions currently defined by the Exclude Region or Cancel Object plugins
    * @param enabledPlugins - Whether the Exclude Region and Cancel Object plugins are enabled
    * @returns True if the exclusions changed
@@ -108,6 +121,9 @@ export class PrintExclusions {
    * @returns True if the cancelled objects changed
    */
   private setCancelledObjects (entries: CancelObjectEntry[]): boolean {
+    // The plugin empties its list when the print ends, the cancelled objects stay excluded
+    if (!entries.length) return false
+
     const cancelled = new Set(entries.filter((entry) => entry.cancelled).map((entry) => entry.object))
 
     const changed = cancelled.size !== this.cancelledObjects.size || [...cancelled].some((name) => !this.cancelledObjects.has(name))

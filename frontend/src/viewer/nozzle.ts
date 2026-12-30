@@ -100,14 +100,11 @@ export class Nozzle {
     let needRender = false
 
     // Update nozzle position
+    const target = position ?? { x: 0, y: 0, z: 0 }
     for (const marker of [this.model, this.dot]) {
-      if (!marker) continue
-      if (position) {
-        marker.position.set(position.x, position.y, position.z)
-      } else if (marker.position.lengthSq()) {
-        marker.position.set(0, 0, 0)
-        needRender = true
-      }
+      if (!marker || marker.position.equals(target)) continue
+      marker.position.copy(target)
+      needRender = true
     }
 
     // Size the dot to match the size setting

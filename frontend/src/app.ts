@@ -12,6 +12,7 @@ import { initDashboardWindow, updateDashboardWindow } from './ui/windows/dashboa
 import { initWebcamWindow, updateWebcamWindow } from './ui/windows/webcam'
 import { initLayerSlider, updateLayerSliderMax, setLayerSliderValue, applyLayerSliderVisibility } from './ui/sliders/layer-slider'
 import { initSegmentSlider, updateSegmentSliderMax, setSegmentSliderValue, applySegmentSliderVisibility } from './ui/sliders/segment-slider'
+import { applyBackToLiveButtonVisibility, initBackToLiveButton } from './ui/back-to-live-button'
 import { applyCameraControlsVisibility, initCameraControls } from './ui/camera-controls'
 import { initToggleButtons } from './ui/toggle-buttons'
 import { initLegend, updateLegend } from './ui/windows/legend'
@@ -21,11 +22,11 @@ import { showLargeFileConfirmation, hideLargeFileConfirmation } from './ui/notic
 import { emptyGcode, type ParsedGcode, type ScenePoint } from './gcode/parsing/parsed-gcode'
 import type { SegmentColoring } from './gcode/colors/color-modes'
 import { clamp } from './utils/numbers'
-import { applyPageTheme, initPageLayout, PG_SETTINGS_TAB, PG_TAB } from './ui/page-layout'
+import { applyPageTheme, initPageLayout, minimizeView, PG_SETTINGS_TAB, PG_TAB } from './ui/page-layout'
 import { updateTopLeftWindows } from './ui/windows/top-left-windows'
 import { cancelObjectTag, defaultViewSettings, g90InfluencesExtruder, isPluginEnabled, largeFileThresholdBytes, onPrinterProfileChange, printerProfileBedVolume, printerProfileNozzleDiameter, showSettingsDialog, DEFAULT_BED_VOLUME, DEFAULT_NOZZLE_DIAMETER_MM } from './octoprint/view-models'
-import type { PrinterProfilesViewModel, SettingsViewModel } from './octoprint/view-models'
-import type { PluginMessagePayload, PrinterDataPayload, PrinterState } from './octoprint/push-payloads'
+import type { ControlViewModel, PrinterProfilesViewModel, SettingsViewModel } from './octoprint/view-models'
+import type { ObjectCancelledPayload, PluginMessagePayload, PrinterDataPayload, PrinterState } from './octoprint/push-payloads'
 import type { BedVolume } from './viewer/bed'
 import type { PrintProgressUpdate } from './viewer/viewer'
 
@@ -33,6 +34,8 @@ import type { PrintProgressUpdate } from './viewer/viewer'
 export class PrettyGCodeApp {
   /* ---- OctoPrint view models ---- */
 
+  /** OctoPrint control view model */
+  private readonly controlVM: ControlViewModel
   /** OctoPrint printer profiles view model */
   private readonly printerProfilesVM: PrinterProfilesViewModel
   /** OctoPrint settings view model */
@@ -97,13 +100,14 @@ export class PrettyGCodeApp {
   private _currentLayerNumber = 0
   /** Revealed segments of the current layer */
   private _currentSegmentNumber = 0
-  /** Whether the user is sliding the layer or segment manually */
-  private manualSliding = false
+  /** Whether the user left the running print to browse the gcode by hand */
+  private manualTracking = false
 
   /**
    * @param viewModels - OctoPrint view models
    */
-  constructor ({ printerProfilesVM, settingsVM }: { printerProfilesVM: PrinterProfilesViewModel, settingsVM: SettingsViewModel }) {
+  constructor ({ controlVM, printerProfilesVM, settingsVM }: { controlVM: ControlViewModel, printerProfilesVM: PrinterProfilesViewModel, settingsVM: SettingsViewModel }) {
+    this.controlVM = controlVM
     this.printerProfilesVM = printerProfilesVM
     this.settingsVM = settingsVM
   }
@@ -135,7 +139,8 @@ export class PrettyGCodeApp {
         this.viewSettingsPanel = initViewSettingsPanel(this)
         initLayerSlider(this)
         initSegmentSlider(this)
-        initWebcamWindow(this.settings)
+        initBackToLiveButton(this)
+        initWebcamWindow(this.settings, this.controlVM)
         initDashboardWindow(this.settings)
         initToggleButtons(this)
         initCameraControls(this)
@@ -154,6 +159,7 @@ export class PrettyGCodeApp {
         this.updateWindowStates()
       }
     } else if (previous === PG_TAB) {
+      minimizeView()
       this.updateWindowStates()
     }
   }
@@ -206,6 +212,14 @@ export class PrettyGCodeApp {
   }
 
   /**
+   * Handles an object cancelled through the Cancel Object plugin
+   * @param payload - Event payload
+   */
+  onObjectCancelled (payload: ObjectCancelledPayload): void {
+    if (this.exclusions.addCancelledObject(payload.object_cancelled.object) && this.viewInitialized) this.updateView()
+  }
+
+  /**
    * Syncs the app with a printer data payload, loading the newly selected job if it changed
    * @param data - OctoPrint data payload
    */
@@ -225,10 +239,13 @@ export class PrettyGCodeApp {
     this.currentPrinterState = data.state
     this.currentFilePosition = data.progress.filepos
 
-    // Reveal everything the printer got through when it stops, unless the user is browsing by hand
-    if (wasBusy && !this.isPrinterBusy(data.state) && !this.manualSliding) {
-      const { layerNumber, segmentNumber } = this.printTimeline.revealPositionAt(this.currentFilePosition)
-      this.setReveal(layerNumber, segmentNumber)
+    // When the printer stops, reveal everything it got through, unless the user is browsing by hand
+    if (wasBusy && !this.isPrinterBusy(data.state)) {
+      if (!this.manualTracking) {
+        const { layerNumber, segmentNumber } = this.printTimeline.revealPositionAt(this.currentFilePosition)
+        this.setReveal(layerNumber, segmentNumber)
+      }
+      this.setManualTracking(false)
     }
 
     // Speed of the job the printer is on
@@ -310,6 +327,9 @@ export class PrettyGCodeApp {
       this.setCurrentLayerNumber(this.layerCount)
       this.resetCameraView()
       this.viewer.requestRender()
+
+      // Follow the running print, if any
+      this.setManualTracking(false)
     } catch (error) {
       if (sequence === this.loadSequence) console.error('PrettyGCode: gcode load failed', error)
     } finally {
@@ -365,7 +385,7 @@ export class PrettyGCodeApp {
    * @returns Whether the scene changed and the nozzle position to show, if any
    */
   private advancePrintProgress (deltaSeconds: number): PrintProgressUpdate {
-    const trackingLivePrint = !this.manualSliding && this.isPrinterBusy(this.currentPrinterState)
+    const trackingLivePrint = !this.manualTracking && this.isPrinterBusy(this.currentPrinterState)
 
     let needRender = false
     let nozzlePosition: ScenePoint | null = null
@@ -383,6 +403,9 @@ export class PrettyGCodeApp {
     } else {
       // Reveal gcode up to the selected position
       needRender = this.gcodeModel.syncToLayerSegment(this.currentLayerNumber, this.currentSegmentNumber)
+
+      // During a print, keep the nozzle on the selected position
+      if (this.manualTracking) nozzlePosition = this.printTimeline.moveNozzleTo(this.currentLayerNumber, this.currentSegmentNumber)
     }
 
     // Highlight the revealed layer
@@ -459,11 +482,12 @@ export class PrettyGCodeApp {
   }
 
   /**
-   * Turns manual sliding on or off
-   * @param manual - True to enable manual sliding
+   * Turns manual tracking of the running print, if any, on or off
+   * @param manual - True to enable manual tracking
    */
-  setManualSliding (manual: boolean): void {
-    this.manualSliding = manual
+  setManualTracking (manual: boolean): void {
+    this.manualTracking = manual && this.isPrinterBusy(this.currentPrinterState)
+    applyBackToLiveButtonVisibility(this.manualTracking)
   }
 
   /** Opens the plugin settings tab */
@@ -553,7 +577,7 @@ export class PrettyGCodeApp {
     updateTopLeftWindows(this.settings, this.layerCount > 0)
 
     updateDashboardWindow(this.settings)
-    updateWebcamWindow(this.settings)
+    updateWebcamWindow(this.settings, this.controlVM)
   }
 
   /* ---- Printer profile ---- */
