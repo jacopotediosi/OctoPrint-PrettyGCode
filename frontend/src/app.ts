@@ -12,6 +12,7 @@ import { initDashboardWindow, updateDashboardWindow } from './ui/windows/dashboa
 import { initWebcamWindow, updateWebcamWindow } from './ui/windows/webcam'
 import { initLayerSlider, updateLayerSliderMax, setLayerSliderValue, applyLayerSliderVisibility } from './ui/sliders/layer-slider'
 import { initSegmentSlider, updateSegmentSliderMax, setSegmentSliderValue, applySegmentSliderVisibility } from './ui/sliders/segment-slider'
+import { applyBackToLiveButtonVisibility, initBackToLiveButton } from './ui/back-to-live-button'
 import { applyCameraControlsVisibility, initCameraControls } from './ui/camera-controls'
 import { initToggleButtons } from './ui/toggle-buttons'
 import { initLegend, updateLegend } from './ui/windows/legend'
@@ -99,8 +100,8 @@ export class PrettyGCodeApp {
   private _currentLayerNumber = 0
   /** Revealed segments of the current layer */
   private _currentSegmentNumber = 0
-  /** Whether the user is sliding the layer or segment manually */
-  private manualSliding = false
+  /** Whether the user left the running print to browse the gcode by hand */
+  private manualTracking = false
 
   /**
    * @param viewModels - OctoPrint view models
@@ -138,6 +139,7 @@ export class PrettyGCodeApp {
         this.viewSettingsPanel = initViewSettingsPanel(this)
         initLayerSlider(this)
         initSegmentSlider(this)
+        initBackToLiveButton(this)
         initWebcamWindow(this.settings, this.controlVM)
         initDashboardWindow(this.settings)
         initToggleButtons(this)
@@ -237,10 +239,13 @@ export class PrettyGCodeApp {
     this.currentPrinterState = data.state
     this.currentFilePosition = data.progress.filepos
 
-    // Reveal everything the printer got through when it stops, unless the user is browsing by hand
-    if (wasBusy && !this.isPrinterBusy(data.state) && !this.manualSliding) {
-      const { layerNumber, segmentNumber } = this.printTimeline.revealPositionAt(this.currentFilePosition)
-      this.setReveal(layerNumber, segmentNumber)
+    // When the printer stops, reveal everything it got through, unless the user is browsing by hand
+    if (wasBusy && !this.isPrinterBusy(data.state)) {
+      if (!this.manualTracking) {
+        const { layerNumber, segmentNumber } = this.printTimeline.revealPositionAt(this.currentFilePosition)
+        this.setReveal(layerNumber, segmentNumber)
+      }
+      this.setManualTracking(false)
     }
 
     // Speed of the job the printer is on
@@ -322,6 +327,9 @@ export class PrettyGCodeApp {
       this.setCurrentLayerNumber(this.layerCount)
       this.resetCameraView()
       this.viewer.requestRender()
+
+      // Follow the running print, if any
+      this.setManualTracking(false)
     } catch (error) {
       if (sequence === this.loadSequence) console.error('PrettyGCode: gcode load failed', error)
     } finally {
@@ -377,7 +385,7 @@ export class PrettyGCodeApp {
    * @returns Whether the scene changed and the nozzle position to show, if any
    */
   private advancePrintProgress (deltaSeconds: number): PrintProgressUpdate {
-    const trackingLivePrint = !this.manualSliding && this.isPrinterBusy(this.currentPrinterState)
+    const trackingLivePrint = !this.manualTracking && this.isPrinterBusy(this.currentPrinterState)
 
     let needRender = false
     let nozzlePosition: ScenePoint | null = null
@@ -395,6 +403,9 @@ export class PrettyGCodeApp {
     } else {
       // Reveal gcode up to the selected position
       needRender = this.gcodeModel.syncToLayerSegment(this.currentLayerNumber, this.currentSegmentNumber)
+
+      // During a print, keep the nozzle on the selected position
+      if (this.manualTracking) nozzlePosition = this.printTimeline.moveNozzleTo(this.currentLayerNumber, this.currentSegmentNumber)
     }
 
     // Highlight the revealed layer
@@ -471,11 +482,12 @@ export class PrettyGCodeApp {
   }
 
   /**
-   * Turns manual sliding on or off
-   * @param manual - True to enable manual sliding
+   * Turns manual tracking of the running print, if any, on or off
+   * @param manual - True to enable manual tracking
    */
-  setManualSliding (manual: boolean): void {
-    this.manualSliding = manual
+  setManualTracking (manual: boolean): void {
+    this.manualTracking = manual && this.isPrinterBusy(this.currentPrinterState)
+    applyBackToLiveButtonVisibility(this.manualTracking)
   }
 
   /** Opens the plugin settings tab */

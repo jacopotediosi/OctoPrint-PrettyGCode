@@ -395,6 +395,19 @@ export class PrintTimeline {
   }
 
   /**
+   * Moves the nozzle to a reveal position
+   * @param layerNumber - 1-based layer number
+   * @param revealedSegments - Revealed segments of that layer
+   * @returns The nozzle position, or null when no gcode is indexed
+   */
+  moveNozzleTo (layerNumber: number, revealedSegments: number): ScenePoint | null {
+    if (!this.drawnLayers.length) return null
+
+    this.updateNozzlePosition({ globalSegmentIndex: this.revealIndex(layerNumber, revealedSegments), fraction: 0, onSegment: false })
+    return this.nozzlePosition
+  }
+
+  /**
    * Gets the current nozzle position
    * @returns The position, or null until the print reaches the first segment
    */

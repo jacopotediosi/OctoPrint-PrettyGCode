@@ -39,10 +39,11 @@
     --pg-z-webcam: 2003;
     --pg-z-bottom-buttons: 2004;
     --pg-z-camera-controls: 2005;
-    --pg-z-top-left-windows: 2006;
-    --pg-z-view-settings: 2007;
-    --pg-z-top-buttons: 2008;
-    --pg-z-sliders: 2009;
+    --pg-z-back-to-live: 2006;
+    --pg-z-top-left-windows: 2007;
+    --pg-z-view-settings: 2008;
+    --pg-z-top-buttons: 2009;
+    --pg-z-sliders: 2010;
     --pg-z-resize-handles: 2020;
     --pg-z-modals-backdrop: 2100;
     --pg-z-modals: 2101;
@@ -142,6 +143,64 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 }
 .pg-top-left-buttons { top: var(--pg-margin-top); left: var(--pg-margin-left); }
 .pg-top-right-buttons { top: var(--pg-margin-top); right: calc(var(--pg-margin-right) + var(--pg-layer-slider-lane)); }
+
+/* ---- Back to live button ---- */
+.pg-maximized .pg-back-to-live-lane {
+    z-index: var(--pg-z-back-to-live);
+}
+.pg-back-to-live-lane {
+    position: absolute;
+    top: var(--pg-margin-top);
+    right: 0;
+    bottom: calc(var(--pg-margin-bottom) + var(--pg-segment-slider-lane));
+    left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    container-type: inline-size;
+    pointer-events: none;
+}
+.pg-back-to-live {
+    position: relative;
+    width: auto;
+    padding: 0 10px;
+    white-space: nowrap;
+    pointer-events: auto;
+}
+.pg-back-to-live::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: 0 0 6px 2px #08c;
+    pointer-events: none;
+    animation: pg-back-to-live-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes pg-back-to-live-pulse {
+    from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pg-back-to-live::after {
+        animation: none;
+    }
+}
+/* Move to the bottom where the top buttons or the open windows reach the center */
+@container (max-width: 455px) {
+    .pg-back-to-live {
+        align-self: flex-end;
+    }
+}
+@container (max-width: 760px) {
+    .pg-maximized .pg-back-to-live {
+        align-self: flex-end;
+    }
+}
+@container (max-width: 980px) {
+    #pg-legend:not(.pg-hidden) ~ .pg-back-to-live-lane .pg-back-to-live,
+    #pg-view-settings:not(.pg-hidden) ~ .pg-back-to-live-lane .pg-back-to-live {
+        align-self: flex-end;
+    }
+}
 
 /* ---- Camera controls ---- */
 .pg-maximized .pg-camera-controls {
