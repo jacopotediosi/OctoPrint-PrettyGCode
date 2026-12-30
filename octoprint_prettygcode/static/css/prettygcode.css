@@ -245,7 +245,7 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 .pg-view-settings-panel .lil-controller.lil-boolean input[type="checkbox"] {
     margin: 0;
 }
-.pg-view-settings-panel .lil-controller.lil-number input,
+.pg-view-settings-panel .lil-controller.lil-number input[type],
 .pg-view-settings-panel .lil-controller.lil-color input[type="text"] {
     height: var(--widget-height);
     margin-bottom: 0;
@@ -258,12 +258,12 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 .pg-view-settings-panel .lil-controller.lil-number .lil-fill {
     background: var(--number-color);
 }
-.pg-view-settings-panel .lil-controller.lil-number input:hover,
+.pg-view-settings-panel .lil-controller.lil-number input[type]:hover,
 .pg-view-settings-panel .lil-controller.lil-color input[type="text"]:hover {
     background: var(--hover-color);
 }
-.pg-view-settings-panel .lil-controller.lil-number input:active,
-.pg-view-settings-panel .lil-controller.lil-number input:focus,
+.pg-view-settings-panel .lil-controller.lil-number input[type]:active,
+.pg-view-settings-panel .lil-controller.lil-number input[type]:focus,
 .pg-view-settings-panel .lil-controller.lil-color input[type="text"]:active,
 .pg-view-settings-panel .lil-controller.lil-color input[type="text"]:focus {
     background: var(--focus-color);
@@ -768,8 +768,8 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
     color: #e8e8e8;
 }
 .pg-dark .pg-toggle,
-.pg-dark .pg-step-button,
-.pg-dark .pg-notice .btn {
+.pg-dark .pg-view .btn.pg-step-button,
+.pg-dark .pg-view .pg-notice .btn {
     color: #ddd;
     text-shadow: none;
     border: 1px solid #1a1a1a;
@@ -778,11 +778,11 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 }
 .pg-dark .pg-toggle:hover,
 .pg-dark .pg-toggle:active,
-.pg-dark .pg-step-button:hover,
-.pg-dark .pg-step-button:active,
-.pg-dark .pg-step-button[disabled],
-.pg-dark .pg-notice .btn:hover,
-.pg-dark .pg-notice .btn:active {
+.pg-dark .pg-view .btn.pg-step-button:hover,
+.pg-dark .pg-view .btn.pg-step-button:active,
+.pg-dark .pg-view .btn.pg-step-button[disabled],
+.pg-dark .pg-view .pg-notice .btn:hover,
+.pg-dark .pg-view .pg-notice .btn:active {
     color: #ddd;
     background-color: #2b2b2b;
 }
@@ -861,13 +861,34 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 .pg-dark:has(.pg-maximized) .modal .modal-header {
     border-bottom-color: #444;
 }
-.pg-dark:has(.pg-maximized) .modal .modal-footer {
+html.pg-dark:has(.pg-maximized) .modal .modal-footer {
     background-color: #222;
     border-top-color: #444;
     box-shadow: none;
 }
+.pg-dark:has(.pg-maximized) .modal .nav,
+.pg-dark:has(.pg-maximized) .modal .nav a,
+.pg-dark:has(.pg-maximized) .modal .nav .nav-header,
+.pg-dark:has(.pg-maximized) .modal .tab-content,
+.pg-dark:has(.pg-maximized) .modal .table .table,
+.pg-dark:has(.pg-maximized) .modal .pagination a {
+    background: none;
+}
+.pg-dark:has(.pg-maximized) .modal .nav > .active > a,
+.pg-dark:has(.pg-maximized) .modal .nav > li > a:hover,
+.pg-dark:has(.pg-maximized) .modal .pagination .active > a,
+.pg-dark:has(.pg-maximized) .modal .pagination a:hover {
+    color: #fff !important;
+    background: #3c3c3c !important;
+}
+.pg-dark:has(.pg-maximized) .modal .table-striped tbody > tr:nth-child(odd) > td,
+.pg-dark:has(.pg-maximized) .modal .table-striped tbody > tr:nth-child(odd) > th,
+.pg-dark:has(.pg-maximized) .modal .table-hover tbody > tr:hover > td,
+.pg-dark:has(.pg-maximized) .modal .table-hover tbody > tr:hover > th {
+    background-color: rgba(255, 255, 255, 0.08);
+}
 .pg-dark:has(.pg-maximized) .modal .close {
-    color: #ccc;
+    color: inherit;
     text-shadow: none;
     opacity: 0.6;
 }
@@ -883,6 +904,10 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 }
 .pg-dark:has(.pg-maximized) .modal a:not(.btn):not(.close) {
     color: var(--pg-link-color);
+}
+.pg-dark:has(.pg-maximized) .modal .alert a:not(.btn):not(.close) {
+    color: inherit;
+    text-decoration: underline;
 }
 .pg-dark:has(.pg-maximized) #UICsettingsMenuNav,
 .pg-dark:has(.pg-maximized) #UICsettingsMenuNav .navbar-inner,
@@ -903,11 +928,11 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 .pg-dark:has(.pg-maximized) .modal input:not([type="color"]):not([type="checkbox"]):not([type="radio"]),
 .pg-dark:has(.pg-maximized) .modal textarea,
 .pg-dark:has(.pg-maximized) .modal select,
-.pg-dark:has(.pg-maximized) .modal .add-on {
+html.pg-dark:has(.pg-maximized) .modal .add-on {
     color: #ddd;
     text-shadow: none;
     border-color: #1a1a1a;
-    background-color: #333;
+    background: #333;
 }
 .pg-dark:has(.pg-maximized) .modal input::placeholder,
 .pg-dark:has(.pg-maximized) .modal textarea::placeholder {
