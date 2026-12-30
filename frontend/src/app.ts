@@ -25,7 +25,7 @@ import { applyPageTheme, initPageLayout, PG_SETTINGS_TAB, PG_TAB } from './ui/pa
 import { updateTopLeftWindows } from './ui/windows/top-left-windows'
 import { cancelObjectTag, defaultViewSettings, g90InfluencesExtruder, isPluginEnabled, largeFileThresholdBytes, onPrinterProfileChange, printerProfileBedVolume, printerProfileNozzleDiameter, showSettingsDialog, DEFAULT_BED_VOLUME, DEFAULT_NOZZLE_DIAMETER_MM } from './octoprint/view-models'
 import type { PrinterProfilesViewModel, SettingsViewModel } from './octoprint/view-models'
-import type { PluginMessagePayload, PrinterDataPayload, PrinterState } from './octoprint/push-payloads'
+import type { ObjectCancelledPayload, PluginMessagePayload, PrinterDataPayload, PrinterState } from './octoprint/push-payloads'
 import type { BedVolume } from './viewer/bed'
 import type { PrintProgressUpdate } from './viewer/viewer'
 
@@ -203,6 +203,14 @@ export class PrettyGCodeApp {
    */
   onDataUpdaterPluginMessage (plugin: string, data: PluginMessagePayload): void {
     if (this.exclusions.applyPluginMessage(plugin, data) && this.viewInitialized) this.updateView()
+  }
+
+  /**
+   * Handles an object cancelled through the Cancel Object plugin
+   * @param payload - Event payload
+   */
+  onObjectCancelled (payload: ObjectCancelledPayload): void {
+    if (this.exclusions.addCancelledObject(payload.object_cancelled.object) && this.viewInitialized) this.updateView()
   }
 
   /**

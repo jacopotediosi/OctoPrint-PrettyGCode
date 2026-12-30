@@ -78,6 +78,12 @@ export interface CancelObjectEntry {
   cancelled: boolean
 }
 
+/** Event the Cancel Object plugin fires when an object is cancelled */
+export interface ObjectCancelledPayload {
+  /** The cancelled object */
+  object_cancelled: CancelObjectEntry
+}
+
 /** Message a plugin broadcasts to the OctoPrint clients */
 export interface PluginMessagePayload {
   /** Excluded regions the Exclude Region plugin reports */
