@@ -10,7 +10,7 @@ version = "2.6.0"
 description = "Pretty G-code Visualizer"
 authors = [
     { name = "Jacopo Tediosi", email = "jacopotediosi@gmail.com" },
-    { name = "Kragrathea", email = "redacted@example.com" },
+    { name = "Kragrathea" },
 ]
 requires-python = ">=3.7,<4"
 dependencies = [
