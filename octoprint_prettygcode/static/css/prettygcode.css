@@ -88,6 +88,11 @@
     height: 100%;
     position: absolute;
 }
+/* Let the maximized view out of the panel the Consolidated Tabs plugin puts it in */
+.pg-maximized .grid-stack:has(.pg-view),
+.pg-maximized .grid-stack :has(.pg-view) {
+    position: static !important;
+}
 .pg-maximized #pg-canvas {
     position: relative;
     z-index: var(--pg-z-canvas);
