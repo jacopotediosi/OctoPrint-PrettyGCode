@@ -149,13 +149,10 @@ export function refreshWebcamStreams (controlVM: ControlViewModel): void {
  * @param controlVM - OctoPrint control view model
  */
 export function startWebcamStreams (controlVM: ControlViewModel): void {
-  clearTimeout(controlVM.webcamDisableTimeout)
-  controlVM.webcamDisableTimeout = undefined
-
   const tab = OctoPrint.coreui.selectedTab
   OctoPrint.coreui.selectedTab = '#control'
   try {
-    controlVM._enableWebcam()
+    controlVM._enableWebcam?.()
   } finally {
     OctoPrint.coreui.selectedTab = tab
   }
