@@ -22,18 +22,19 @@ let notifyLayoutChange: (() => void) | null = null
  * @param onLayoutChange - Callback called after the page layout changes
  */
 export function initPageLayout (onLayoutChange: () => void): void {
+  // Restore the maximized layout from the URL (bookmarked/embedded maximized view)
+  if (new URLSearchParams(location.search).get('maximized')) {
+    isMaximizedInWindow = true
+    updatePageLayout()
+  }
+
   notifyLayoutChange = onLayoutChange
 
-  // Restore the maximized layout from the URL (bookmarked/embedded maximized view)
-  if (new URLSearchParams(location.search).get('maximized')) applyMaximized(true)
-
   $(document).on('fullscreenchange', () => {
-    if (!isFullscreen) return
+    if (!isFullscreen || document.fullscreenElement) return
 
-    isFullscreen = document.fullscreenElement !== null
-
-    applyMaximized(isFullscreen || wasMaximized)
-    onLayoutChange()
+    isFullscreen = false
+    updatePageLayout()
   })
 }
 
@@ -49,8 +50,8 @@ export function applyPageTheme (darkMode: boolean): void {
 
 /* ---- Maximized view ---- */
 
-/** Last known maximized state */
-let wasMaximized = false
+/** True while the view fills the browser window, also underneath fullscreen */
+let isMaximizedInWindow = false
 
 /** True while the view fills the screen */
 let isFullscreen = false
@@ -60,53 +61,59 @@ let scrollBeforeMaximized = 0
 
 /**
  * Tells whether the plugin view fills the page
- * @returns True while the view is maximized
+ * @returns True while the view is maximized, in the browser window or in fullscreen
  */
 export function isMaximized (): boolean {
   return $(PAGE_CONTAINER).hasClass(MAXIMIZED_CLASS)
 }
 
-/**
- * Maximizes the plugin view, or brings the page back to where it was
- * @param maximized - True to maximize the view
- */
-function applyMaximized (maximized: boolean): void {
-  if (maximized === isMaximized()) return
+/** Brings the page up to date with the view being maximized or not */
+function updatePageLayout (): void {
+  const maximized = isMaximizedInWindow || isFullscreen
 
-  if (maximized) scrollBeforeMaximized = window.scrollY
-  $(PAGE_CONTAINER).toggleClass(MAXIMIZED_CLASS, maximized)
+  if (maximized !== isMaximized()) {
+    if (maximized) scrollBeforeMaximized = window.scrollY
+    $(PAGE_CONTAINER).toggleClass(MAXIMIZED_CLASS, maximized)
 
-  // Scroll to the maximized view, at the top of the page, or back to where the page was
-  window.scrollTo(0, maximized ? 0 : scrollBeforeMaximized)
+    // Scroll to the maximized view, at the top of the page, or back to where the page was
+    window.scrollTo(0, maximized ? 0 : scrollBeforeMaximized)
+  }
+
+  // Update maximized parameter in URL
+  const url = new URL(window.location.href)
+  if (isMaximizedInWindow) url.searchParams.set('maximized', '1')
+  else url.searchParams.delete('maximized')
+  history.replaceState(null, '', url)
+
+  notifyLayoutChange?.()
 }
 
 /** Fills the page with the plugin view, or brings the rest of the page back */
 export function toggleMaximized (): void {
-  if (document.fullscreenElement) {
+  if (isFullscreen) {
     // Fullscreen goes back to the page it came from
     document.exitFullscreen()
   } else {
-    const maximized = !isMaximized()
-    applyMaximized(maximized)
-
-    // Update maximized parameter in URL
-    const url = new URL(window.location.href)
-    if (maximized) url.searchParams.set('maximized', '1')
-    else url.searchParams.delete('maximized')
-    history.replaceState(null, '', url)
-
-    notifyLayoutChange?.()
+    isMaximizedInWindow = !isMaximizedInWindow
+    updatePageLayout()
   }
 }
 
 /** Fills the screen with the plugin view, or brings the page back */
-export function toggleFullscreen (): void {
-  if (document.fullscreenElement) {
+export async function toggleFullscreen (): Promise<void> {
+  if (isFullscreen) {
     document.exitFullscreen()
   } else {
-    // Remember the maximized state from before entering fullscreen, to restore it on exit
-    wasMaximized = isMaximized()
+    await document.documentElement.requestFullscreen()
     isFullscreen = true
-    document.documentElement.requestFullscreen()
+    updatePageLayout()
   }
+}
+
+/** Shrinks the plugin view back into its tab */
+export function minimizeView (): void {
+  isMaximizedInWindow = false
+
+  if (isFullscreen) document.exitFullscreen()
+  else updatePageLayout()
 }

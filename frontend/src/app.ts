@@ -21,7 +21,7 @@ import { showLargeFileConfirmation, hideLargeFileConfirmation } from './ui/notic
 import { emptyGcode, type ParsedGcode, type ScenePoint } from './gcode/parsing/parsed-gcode'
 import type { SegmentColoring } from './gcode/colors/color-modes'
 import { clamp } from './utils/numbers'
-import { applyPageTheme, initPageLayout, PG_SETTINGS_TAB, PG_TAB } from './ui/page-layout'
+import { applyPageTheme, initPageLayout, minimizeView, PG_SETTINGS_TAB, PG_TAB } from './ui/page-layout'
 import { updateTopLeftWindows } from './ui/windows/top-left-windows'
 import { cancelObjectTag, defaultViewSettings, g90InfluencesExtruder, isPluginEnabled, largeFileThresholdBytes, onPrinterProfileChange, printerProfileBedVolume, printerProfileNozzleDiameter, showSettingsDialog, DEFAULT_BED_VOLUME, DEFAULT_NOZZLE_DIAMETER_MM } from './octoprint/view-models'
 import type { PrinterProfilesViewModel, SettingsViewModel } from './octoprint/view-models'
@@ -154,6 +154,7 @@ export class PrettyGCodeApp {
         this.updateWindowStates()
       }
     } else if (previous === PG_TAB) {
+      minimizeView()
       this.updateWindowStates()
     }
   }
