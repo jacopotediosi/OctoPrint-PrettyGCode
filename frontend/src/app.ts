@@ -24,7 +24,7 @@ import { clamp } from './utils/numbers'
 import { applyPageTheme, initPageLayout, minimizeView, PG_SETTINGS_TAB, PG_TAB } from './ui/page-layout'
 import { updateTopLeftWindows } from './ui/windows/top-left-windows'
 import { cancelObjectTag, defaultViewSettings, g90InfluencesExtruder, isPluginEnabled, largeFileThresholdBytes, onPrinterProfileChange, printerProfileBedVolume, printerProfileNozzleDiameter, showSettingsDialog, DEFAULT_BED_VOLUME, DEFAULT_NOZZLE_DIAMETER_MM } from './octoprint/view-models'
-import type { PrinterProfilesViewModel, SettingsViewModel } from './octoprint/view-models'
+import type { ControlViewModel, PrinterProfilesViewModel, SettingsViewModel } from './octoprint/view-models'
 import type { ObjectCancelledPayload, PluginMessagePayload, PrinterDataPayload, PrinterState } from './octoprint/push-payloads'
 import type { BedVolume } from './viewer/bed'
 import type { PrintProgressUpdate } from './viewer/viewer'
@@ -33,6 +33,8 @@ import type { PrintProgressUpdate } from './viewer/viewer'
 export class PrettyGCodeApp {
   /* ---- OctoPrint view models ---- */
 
+  /** OctoPrint control view model */
+  private readonly controlVM: ControlViewModel
   /** OctoPrint printer profiles view model */
   private readonly printerProfilesVM: PrinterProfilesViewModel
   /** OctoPrint settings view model */
@@ -103,7 +105,8 @@ export class PrettyGCodeApp {
   /**
    * @param viewModels - OctoPrint view models
    */
-  constructor ({ printerProfilesVM, settingsVM }: { printerProfilesVM: PrinterProfilesViewModel, settingsVM: SettingsViewModel }) {
+  constructor ({ controlVM, printerProfilesVM, settingsVM }: { controlVM: ControlViewModel, printerProfilesVM: PrinterProfilesViewModel, settingsVM: SettingsViewModel }) {
+    this.controlVM = controlVM
     this.printerProfilesVM = printerProfilesVM
     this.settingsVM = settingsVM
   }
@@ -135,7 +138,7 @@ export class PrettyGCodeApp {
         this.viewSettingsPanel = initViewSettingsPanel(this)
         initLayerSlider(this)
         initSegmentSlider(this)
-        initWebcamWindow(this.settings)
+        initWebcamWindow(this.settings, this.controlVM)
         initDashboardWindow(this.settings)
         initToggleButtons(this)
         initCameraControls(this)
@@ -562,7 +565,7 @@ export class PrettyGCodeApp {
     updateTopLeftWindows(this.settings, this.layerCount > 0)
 
     updateDashboardWindow(this.settings)
-    updateWebcamWindow(this.settings)
+    updateWebcamWindow(this.settings, this.controlVM)
   }
 
   /* ---- Printer profile ---- */

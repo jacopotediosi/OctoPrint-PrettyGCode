@@ -9,6 +9,9 @@ export type SettingsViewModel = any
 /** OctoPrint printer profiles view model */
 export type PrinterProfilesViewModel = any
 
+/** OctoPrint control view model */
+export type ControlViewModel = any
+
 /* ---- Settings ---- */
 
 /**
@@ -133,16 +136,19 @@ export function selectedTab (): string {
 
 /* ---- Webcam ---- */
 
-/** Has OctoPrint 1.9+ start or stop the webcam streams by where their containers now sit */
-export function refreshWebcamStreams (): void {
-  OctoPrint.coreui.viewmodels?.controlViewModel?.recreateIntersectionObservers?.()
+/**
+ * Has OctoPrint 1.9+ start or stop the webcam streams by where their containers now sit
+ * @param controlVM - OctoPrint control view model
+ */
+export function refreshWebcamStreams (controlVM: ControlViewModel): void {
+  controlVM.recreateIntersectionObservers?.()
 }
 
-/** Starts the webcam streams on OctoPrint <= 1.8, whose control view model refuses to stream while its tab is not the selected one */
-export function startWebcamStreams (): void {
-  const controlVM = OctoPrint.coreui.viewmodels?.controlViewModel
-  if (!controlVM) return
-
+/**
+ * Starts the webcam streams on OctoPrint <= 1.8, whose control view model refuses to stream while its tab is not the selected one
+ * @param controlVM - OctoPrint control view model
+ */
+export function startWebcamStreams (controlVM: ControlViewModel): void {
   clearTimeout(controlVM.webcamDisableTimeout)
   controlVM.webcamDisableTimeout = undefined
 
@@ -155,9 +161,12 @@ export function startWebcamStreams (): void {
   }
 }
 
-/** Stops the webcam streams on OctoPrint <= 1.8 */
-export function stopWebcamStreams (): void {
-  OctoPrint.coreui.viewmodels?.controlViewModel?._disableWebcam?.()
+/**
+ * Stops the webcam streams on OctoPrint <= 1.8, unless the Control tab is showing them
+ * @param controlVM - OctoPrint control view model
+ */
+export function stopWebcamStreams (controlVM: ControlViewModel): void {
+  if (selectedTab() !== '#control') controlVM._disableWebcam?.()
 }
 
 /** Gives the webcam back to the UICustomizer plugin, if installed */
