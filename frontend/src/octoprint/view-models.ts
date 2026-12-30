@@ -159,3 +159,8 @@ export function startWebcamStreams (): void {
 export function stopWebcamStreams (): void {
   OctoPrint.coreui.viewmodels?.controlViewModel?._disableWebcam?.()
 }
+
+/** Gives the webcam back to the UICustomizer plugin, if installed */
+export function returnWebcamToUICustomizer (): void {
+  OctoPrint.coreui.viewmodels?.uICustomizerViewModel?.webcamAttachHandler?.()
+}

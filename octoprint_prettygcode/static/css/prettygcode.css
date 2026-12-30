@@ -20,6 +20,7 @@
     /* ---- Windows ---- */
     --pg-window-background: rgba(250, 250, 250, 0.8);
     --pg-window-text: #555;
+    --pg-link-color: #08c;
     --pg-window-radius: 4px;
     --pg-window-header-height: 24px;
     --pg-window-padding: 15px;
@@ -114,6 +115,7 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 .pg-toggle {
     width: var(--pg-toggle-width);
     height: var(--pg-toggle-height);
+    color: black;
 }
 .pg-maximized-only {
     display: none;
@@ -169,6 +171,7 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
     line-height: var(--pg-status-height);
     font-size: calc(var(--pg-status-height) * 0.7);
     text-align: center;
+    color: black;
     background: #ffffff50;
 }
 :root:has(.pg-status:not(.pg-hidden)) {
@@ -215,6 +218,9 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 .pg-view-settings-panel .lil-root > .lil-title {
     display: none;
 }
+.pg-view-settings-panel .lil-controller {
+    color: var(--text-color);
+}
 .pg-view-settings-panel .lil-controller.lil-option {
     position: relative;
 }
@@ -223,6 +229,9 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 }
 .pg-view-settings-panel .lil-controller.lil-option select {
     left: 0;
+    min-width: 100%;
+    color: var(--pg-window-text);
+    background-color: white;
 }
 .pg-view-settings-panel .lil-controller.lil-option .lil-display {
     flex-grow: 1;
@@ -264,7 +273,7 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
     border: 0;
     border-radius: var(--pg-window-radius);
     background: transparent;
-    color: var(--pg-window-text);
+    color: inherit;
     font-size: 13px;
     line-height: 1;
     cursor: pointer;
@@ -309,12 +318,14 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
     line-height: 1.3;
     color: var(--pg-window-text);
 }
-.pg-view-settings-defaults-link {
+#pg-view-settings .pg-view-settings-defaults-link {
     display: block;
+    color: var(--pg-link-color);
 }
 /* Default view settings (lil-gui host in the plugin settings tab) */
 #pg-default-view-settings > .lil-gui {
     --width: 100%;
+    background: var(--pg-window-background);
     border: 1px solid rgba(128, 128, 128, 0.3);
     border-radius: var(--pg-window-radius);
     overflow: hidden;
@@ -344,6 +355,8 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 .pg-legend-mode {
     width: 100%;
     margin: 0;
+    color: var(--pg-window-text);
+    background-color: white;
 }
 #pg-legend-rows {
     display: grid;
@@ -514,10 +527,17 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 .pg-maximized #state_wrapper .accordion-heading,
 .pg-maximized #files_wrapper .accordion-heading {
     display: flow-root;
+    background: none;
 }
 .pg-maximized #state_wrapper .accordion-heading-button > a,
 .pg-maximized #files_wrapper .accordion-heading-button > a {
-    color: var(--pg-window-text);
+    color: var(--pg-window-text) !important;
+}
+.pg-maximized #files .gcode_files .entry .title {
+    color: inherit;
+}
+.pg-maximized #files_wrapper .muted {
+    color: #999;
 }
 .pg-maximized #state_wrapper::after { content: "State"; }
 .pg-maximized #files_wrapper::after { content: "Files"; }
@@ -544,6 +564,9 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
     min-height: 0;
     margin-top: 0;
     border-radius: var(--pg-window-radius);
+}
+#pg-webcam .UICWebCamClick {
+    display: none !important;
 }
 /* Dashboard window */
 .pg-maximized #tab_plugin_dashboard {
@@ -619,8 +642,10 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 #pg-segment-slider-ui .tooltip {
     pointer-events: none;
 }
-.pg-step-button {
+.pg-view .btn.pg-step-button {
     position: absolute;
+    top: auto;
+    left: auto;
     width: 28px;
     padding: 2px 0;
     border-radius: 8px;
@@ -717,12 +742,16 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 #pg-large-file-confirmation > span {
     max-width: 400px;
 }
+.pg-view .pg-notice a {
+    color: var(--pg-link-color);
+}
 
 /* === Dark mode === */
 .pg-dark .pg-view,
 .pg-dark:has(.pg-maximized) {
     --pg-window-background: rgba(34, 34, 34, 0.85);
     --pg-window-text: #ccc;
+    --pg-link-color: #4db3ff;
     --pg-shadow-color: rgba(0, 0, 0, 0.6);
 }
 .pg-dark .pg-maximized {
@@ -819,6 +848,10 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
     border-color: rgba(255, 255, 255, 0.15);
     box-shadow: 0 3px 7px rgba(0, 0, 0, 0.6);
 }
+.pg-dark:has(.pg-maximized) .modal h3,
+.pg-dark:has(.pg-maximized) .modal h4 {
+    color: inherit;
+}
 .pg-dark:has(.pg-maximized) .modal .modal-header {
     border-bottom-color: #444;
 }
@@ -842,14 +875,31 @@ html:has(.page-container.pg-maximized) .modal-backdrop {
 .pg-dark:has(.pg-maximized) .modal .help-block {
     color: #bbb;
 }
-.pg-dark:has(.pg-maximized) .modal a:not(.btn):not(.close),
-.pg-dark .pg-notice a {
-    color: #4db3ff;
+.pg-dark:has(.pg-maximized) .modal a:not(.btn):not(.close) {
+    color: var(--pg-link-color);
+}
+.pg-dark:has(.pg-maximized) #UICsettingsMenuNav,
+.pg-dark:has(.pg-maximized) #UICsettingsMenuNav .navbar-inner,
+.pg-dark:has(.pg-maximized) #UICsettingsMenuNav .dropdown-menu {
+    border-color: #444;
+    background: #2a2a2a;
+}
+.pg-dark:has(.pg-maximized) #UICsettingsMenuNav .active > a,
+.pg-dark:has(.pg-maximized) #UICsettingsMenuNav .open > a {
+    background: #3c3c3c;
+}
+.pg-dark:has(.pg-maximized) #UICsettingsMenuNav a {
+    text-shadow: none;
+}
+.pg-dark:has(.pg-maximized) #UICsettingsMenuNav a:hover {
+    color: #fff;
 }
 .pg-dark:has(.pg-maximized) .modal input:not([type="color"]):not([type="checkbox"]):not([type="radio"]),
 .pg-dark:has(.pg-maximized) .modal textarea,
-.pg-dark:has(.pg-maximized) .modal select {
+.pg-dark:has(.pg-maximized) .modal select,
+.pg-dark:has(.pg-maximized) .modal .add-on {
     color: #ddd;
+    text-shadow: none;
     border-color: #1a1a1a;
     background-color: #333;
 }

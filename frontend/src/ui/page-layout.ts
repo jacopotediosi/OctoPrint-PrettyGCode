@@ -28,13 +28,11 @@ export function initPageLayout (onLayoutChange: () => void): void {
   if (new URLSearchParams(location.search).get('maximized')) $(PAGE_CONTAINER).addClass(MAXIMIZED_CLASS)
 
   $(document).on('fullscreenchange', () => {
-    if (document.fullscreenElement) {
-      // Fullscreen fills the whole screen with the view
-      $(PAGE_CONTAINER).addClass(MAXIMIZED_CLASS)
-    } else {
-      // Leaving fullscreen restores the maximized state from before entering it
-      $(PAGE_CONTAINER).toggleClass(MAXIMIZED_CLASS, wasMaximized)
-    }
+    if (!isFullscreen) return
+
+    isFullscreen = document.fullscreenElement !== null
+
+    $(PAGE_CONTAINER).toggleClass(MAXIMIZED_CLASS, isFullscreen || wasMaximized)
     onLayoutChange()
   })
 }
@@ -53,6 +51,9 @@ export function applyPageTheme (darkMode: boolean): void {
 
 /** Last known maximized state */
 let wasMaximized = false
+
+/** True while the view fills the screen */
+let isFullscreen = false
 
 /**
  * Tells whether the plugin view fills the page
@@ -87,6 +88,7 @@ export function toggleFullscreen (): void {
   } else {
     // Remember the maximized state from before entering fullscreen, to restore it on exit
     wasMaximized = isMaximized()
+    isFullscreen = true
     document.documentElement.requestFullscreen()
   }
 }

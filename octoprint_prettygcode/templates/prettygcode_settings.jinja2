@@ -9,12 +9,14 @@
     <div class="control-group">
         <label class="control-label" for="settings-prettygcode-largeFileThresholdMb">Large file threshold</label>
         <div class="controls">
-            <input id="settings-prettygcode-largeFileThresholdMb"
-                   type="number"
-                   min="0"
-                   class="input-mini text-right"
-                   data-bind="value: settings.plugins.prettygcode.largeFileThresholdMb, valueUpdate: 'input'">
-            <span class="help-inline">MB</span>
+            <div class="input-append">
+                <input id="settings-prettygcode-largeFileThresholdMb"
+                       type="number"
+                       min="0"
+                       class="input-mini text-right"
+                       data-bind="value: settings.plugins.prettygcode.largeFileThresholdMb, valueUpdate: 'input'">
+                <span class="add-on">MB</span>
+            </div>
             <button type="button"
                     class="pg-reset"
                     title="Reset this setting to its default value"

@@ -1,6 +1,6 @@
 import { createBottomWindow, bottomWindowHeight } from './bottom-window'
 import { isMaximized, PG_TAB } from '../page-layout'
-import { refreshWebcamStreams, selectedTab, startWebcamStreams, stopWebcamStreams } from '../../octoprint/view-models'
+import { refreshWebcamStreams, returnWebcamToUICustomizer, selectedTab, startWebcamStreams, stopWebcamStreams } from '../../octoprint/view-models'
 import type { Settings } from '../../settings'
 
 /** Placeholder for restoring the webcam containers to their original position */
@@ -20,7 +20,10 @@ function getWebcamContainers (): JQuery<HTMLElement> {
 /** Moves the webcam containers into the window */
 function dockWebcam (): void {
   const containers = getWebcamContainers()
-  if (!containers.length || containers.parent().is('#pg-webcam')) return
+  const rotator = $('#webcam_rotator')
+  const rotatorTaken = containers.is('#webcam_container') && rotator.length > 0 && !rotator.closest('#webcam_container').length
+
+  if (!containers.length || (containers.parent().is('#pg-webcam') && !rotatorTaken)) return
 
   // Keep the placeholder from the first dock if another plugin moved the containers meanwhile
   if (!restorePlaceholder) {
@@ -33,11 +36,8 @@ function dockWebcam (): void {
     refreshWebcamStreams()
   } else {
     // Reclaim pieces UICustomizer may have moved to its sidebar widget or hidden
-    if ($('#UICWebCamWidget').length) {
-      const rotator = $('#webcam_rotator')
-      if (!rotator.closest('#webcam_container').length) $('#webcam_container').append(rotator)
-      containers.removeClass('UICHideHard').css('display', '')
-    }
+    if (rotatorTaken) $('#webcam_container').append(rotator)
+    if ($('#UICWebCamWidget').length) containers.removeClass('UICHideHard').css('display', '')
 
     startWebcamStreams()
   }
@@ -53,8 +53,12 @@ function undockWebcam (): void {
   placeholder.remove()
   restorePlaceholder = null
 
+  // Hand the webcam to the UICustomizer sidebar widget, unless its zoom is open
+  if (!$('#UICWebCamFull').length) returnWebcamToUICustomizer()
+
+  // The UICustomizer sidebar widget keeps the legacy streams running
   if (containers.is('#webcam_plugins_container')) refreshWebcamStreams()
-  else stopWebcamStreams()
+  else if (!$('#UICWebCamWidget').length) stopWebcamStreams()
 }
 
 /* ---- Window ---- */
@@ -100,11 +104,20 @@ export function updateWebcamWindow (settings: Settings): void {
  */
 export function initWebcamWindow (settings: Settings): void {
   $('.pg-view').append(WINDOW_MARKUP)
+  const webcam = $('#pg-webcam')
 
   createBottomWindow(settings, {
-    $element: $('#pg-webcam'),
+    $element: webcam,
     heightSetting: 'webcamHeight',
     applyHeight: applyWebcamHeight,
     handles: ['top', 'left']
   })
+
+  // Dock the webcam again when another plugin takes it away
+  new MutationObserver(() => updateWebcamWindow(settings)).observe(webcam[0], { childList: true, subtree: true })
+
+  // Keep double clicks from opening the UICustomizer zoom
+  webcam[0].addEventListener('dblclick', (event) => {
+    if (webcam.has('.UICWebCamClick').length) event.stopPropagation()
+  }, true)
 }
